@@ -36,7 +36,28 @@ swift build -c release
 
 The executable is available at `.build/release/swift-project-indexing`.
 
-## MCP client configuration
+## How to use
+
+This is a local stdio MCP server. Clone the repository and build it on the Mac where your MCP client runs; GitHub hosts the source, not a remote MCP endpoint. Requires Swift 6 and macOS 14 or later.
+
+```sh
+git clone https://github.com/dev-rohit-007/swift-project-indexing.git
+cd swift-project-indexing
+swift build -c release
+```
+
+### Codex
+
+Register the built executable with Codex (replace the path if you cloned the repository elsewhere):
+
+```sh
+codex mcp add swift-project-indexing -- \
+  "$PWD/.build/release/swift-project-indexing"
+```
+
+Check the registration with `codex mcp list`. Codex Desktop and Codex CLI share this MCP configuration. Restart Codex if the server does not appear.
+
+### Other MCP clients
 
 Configure the client to launch the executable using its absolute path. For clients that use the `mcpServers` JSON format:
 
@@ -50,7 +71,15 @@ Configure the client to launch the executable using its absolute path. For clien
 }
 ```
 
-After connecting, ask the assistant to call `inspect_project` with the absolute workspace or project path. For example, to check target membership, call `find_file_targets` with the workspace path and the source file path.
+### Ask it to inspect a project
+
+Pass an absolute path to an `.xcodeproj` or `.xcworkspace`. Example prompts:
+
+- “Inspect `/path/to/MyApp.xcodeproj` and summarize its targets, schemes, and dependencies.”
+- “Find which targets include `/path/to/MyApp/Sources/HomeView.swift`.”
+- “Trace the direct and transitive dependencies of the `MyApp` target in `/path/to/MyApp.xcodeproj`.”
+
+The server is read-only: it inspects project metadata but does not build or modify the project. See [MCP tools](#mcp-tools) and [Evidence and limitations](#evidence-and-limitations) for tool behavior and interpretation.
 
 ## Evidence and limitations
 
